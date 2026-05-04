@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Engine Lab">
+<meta name="theme-color" content="#0a0e1a">
+<link rel="apple-touch-icon" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><rect width="180" height="180" rx="38" fill="%230a0e1a"/><circle cx="90" cy="90" r="58" fill="none" stroke="%23ffb547" stroke-width="6"/><circle cx="90" cy="90" r="6" fill="%23ffb547"/><line x1="90" y1="90" x2="128" y2="58" stroke="%234ad8e8" stroke-width="6" stroke-linecap="round"/><text x="90" y="158" text-anchor="middle" font-family="monospace" font-size="18" font-weight="700" fill="%23e8eef5">LAB</text></svg>'>
+<title>Engine Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a;
+  --bg-elev: #131825;
+  --bg-input: #0d1220;
+  --border: #232a3d;
+  --border-strong: #34405c;
+  --text: #e8eef5;
+  --text-dim: #8b95a8;
+  --text-faint: #5a6478;
+  --amber: #ffb547;
+  --amber-dim: #d4922f;
+  --cyan: #4ad8e8;
+  --cyan-dim: #2a9eb0;
+  --red: #ff5757;
+  --green: #5dd97f;
+  --grid: rgba(255, 181, 71, 0.025);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'IBM Plex Sans', -apple-system, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100vh;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    radial-gradient(circle at 20% 0%, rgba(74, 216, 232, 0.04), transparent 50%),
+    radial-gradient(circle at 80% 100%, rgba(255, 181, 71, 0.04), transparent 50%);
+  background-size: 24px 24px, 24px 24px, 100% 100%, 100% 100%;
+  padding-top: var(--safe-top);
+  padding-bottom: calc(72px + var(--safe-bot));
+}
+
+/* ===== HEADER ===== */
+header {
+  position: sticky;
+  top: var(--safe-top);
+  z-index: 50;
+  background: linear-gradient(180deg, var(--bg) 80%, transparent);
+  padding: 14px 18px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 0.18em;
+  color: var(--text);
+}
+.brand span { color: var(--amber); }
+
+.status {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--text-faint);
+  text-transform: uppercase;
+}
+.status::before {
+  content: '';
+  display: inline-block;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green);
+  margin-right: 6px;
+  vertical-align: middle;
+  box-shadow: 0 0 6px var(--green);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ===== MAIN / PAGES ===== */
+main { padding: 0 14px 20px; max-width: 720px; margin: 0 auto; }
+.page { display: none; animation: fadeIn 0.3s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ===== SECTION ===== */
+.section {
+  margin-top: 16px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(74, 216, 232, 0.03), transparent);
+}
+.section-title {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.section-title::before {
+  content: '';
+  display: inline-block;
+  width: 4px; height: 12px;
+  background: var(--amber);
+  margin-right: 10px;
+  vertical-align: -2px;
+}
+.section.outputs .section-title::before { background: var(--cyan); }
+
+.section-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-faint);
+  letter-spacing: 0.1em;
+}
+
+.section-body { padding: 6px 14px 14px; }
+
+/* ===== INPUT ROWS ===== */
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.04);
+}
+.row:last-child { border-bottom: none; }
+.row label {
+  font-size: 13px;
+  color: var(--text-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.row label .hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-faint);
+  letter-spacing: 0.05em;
+}
+
+input[type=number], input[type=text], select {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 10px;
+  border-radius: 6px;
+  width: 110px;
+  text-align: right;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+select { background-image: linear-gradient(45deg, transparent 50%, var(--text-dim) 50%), linear-gradient(135deg, var(--text-dim) 50%, transparent 50%); background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 24px; text-align: left; }
+input:focus, select:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(74, 216, 232, 0.15);
+}
+input[readonly] { color: var(--amber); border-color: var(--border); background: rgba(255, 181, 71, 0.04); }
+
+/* ===== SEGMENTED CONTROL ===== */
+.seg {
+  display: inline-flex;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 0;
+}
+.seg button {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: all 0.15s;
+}
+.seg button.on {
+  background: var(--cyan);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+/* ===== SLIDERS ===== */
+.slider-row {
+  padding: 12px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.04);
+}
+.slider-row:last-child { border-bottom: none; }
+.slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.slider-head label { font-size: 13px; color: var(--text-dim); }
+.slider-head .val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cyan);
+}
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px; height: 22px;
+  background: var(--cyan);
+  border: 3px solid var(--bg);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(74, 216, 232, 0.5);
+}
+input[type=range]::-moz-range-thumb {
+  width: 22px; height: 22px;
+  background: var(--cyan);
+  border: 3px solid var(--bg);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+
+/* ===== READOUTS ===== */
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  padding: 14px;
+}
+.readout {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 12px 10px;
+  position: relative;
+  overflow: hidden;
+}
+.readout::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--amber), transparent);
+  opacity: 0.4;
+}
+.readout.primary::before { background: linear-gradient(90deg, transparent, var(--cyan), transparent); opacity: 0.8; }
+
+.readout .label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 4px;
+}
+.readout .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--amber);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.readout.primary .value { color: var(--cyan); font-size: 26px; }
+.readout .unit {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-top: 2px;
+  letter-spacing: 0.1em;
+}
+.readout.wide { grid-column: 1 / -1; }
+.readout.warn .value { color: var(--red); }
+.readout.ok .value { color: var(--green); }
+
+/* ===== FORCE BREAKDOWN ===== */
+.bars {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bar {
+  display: grid;
+  grid-template-columns: 90px 1fr 70px;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+}
+.bar .blabel {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+.bar .btrack {
+  height: 8px;
+  background: var(--bg-input);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.bar .bfill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--amber-dim), var(--amber));
+  transition: width 0.3s ease;
+}
+.bar .bval {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  text-align: right;
+  color: var(--text);
+}
+
+/* ===== TAB BAR ===== */
+.tabbar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: rgba(13, 18, 32, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  padding-bottom: var(--safe-bot);
+}
+.tabbar button {
+  background: transparent;
+  border: none;
+  color: var(--text-faint);
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  position: relative;
+  font-family: 'Oswald', sans-serif;
+  letter-spacing: 0.18em;
+  font-size: 10px;
+  transition: color 0.15s;
+}
+.tabbar button.active { color: var(--amber); }
+.tabbar button.active::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%; transform: translateX(-50%);
+  width: 28px; height: 2px;
+  background: var(--amber);
+  box-shadow: 0 0 8px var(--amber);
+}
+.tabbar button .icon { font-size: 18px; line-height: 1; }
+.tabbar button .label { font-weight: 600; }
+
+/* ===== UTILITIES ===== */
+.flex { display: flex; gap: 8px; align-items: center; }
+.btn-link {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--cyan);
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+.btn-link:active { background: rgba(74, 216, 232, 0.1); }
+.note {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-faint);
+  padding: 8px 14px 12px;
+  letter-spacing: 0.05em;
+  line-height: 1.5;
+}
+.hidden { display: none !important; }
+
+/* tablet/desktop adjustments */
+@media (min-width: 600px) {
+  .readouts { grid-template-columns: repeat(3, 1fr); }
+  .row { grid-template-columns: 1fr 200px; }
+  input[type=number], select { width: 140px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">ENGINE<span>·</span>LAB</div>
+  <div class="status">LIVE</div>
+</header>
+
+<main>
+  <!-- ============= PAGE 1: ENGINE ============= -->
+  <section id="page-engine" class="page active">
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">Profile</div>
+        <div class="section-meta" id="profileMeta">UNSAVED</div>
+      </div>
+      <div class="section-body">
+        <div class="row">
+          <label>Active profile <span class="hint">load saved engine setup</span></label>
+          <select id="profileSel">
+            <option value="">— Current (unsaved) —</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:8px; padding-top:8px;">
+          <button class="btn-link" id="profileSaveAs" style="flex:1">SAVE AS NEW</button>
+          <button class="btn-link" id="profileUpdate" style="flex:1">UPDATE</button>
+          <button class="btn-link" id="profileDelete" style="flex:1; color:var(--red); border-color:rgba(255,87,87,0.3);">DELETE</button>
+        </div>
+        <div class="note" style="padding:10px 0 0;">
+          A profile snapshots all engine + vehicle inputs. Switching profiles loads them instantly. UPDATE overwrites the active profile with current values.
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">Geometry</div>
+        <div class="section-meta">UNIT · 4-STROKE</div>
+      </div>
+      <div class="section-body">
+        <div class="row">
+          <label>Input mode <span class="hint">displacement or B/S/N</span></label>
+          <div class="seg" id="geomMode">
+            <button data-v="disp" class="on">DISP</button>
+            <button data-v="bs">B·S·N</button>
+          </div>
+        </div>
+        <div id="dispGroup">
+          <div class="row">
+            <label>Displacement <span class="hint">litres</span></label>
+            <input type="number" id="disp" step="0.1" value="1.4">
+          </div>
+        </div>
+        <div id="bsGroup" class="hidden">
+          <div class="row">
+            <label>Bore <span class="hint">mm</span></label>
+            <input type="number" id="bore" step="0.1" value="73.4">
+          </div>
+          <div class="row">
+            <label>Stroke <span class="hint">mm</span></label>
+            <input type="number" id="stroke" step="0.1" value="82.5">
+          </div>
+          <div class="row">
+            <label>Cylinders <span class="hint">count</span></label>
+            <input type="number" id="ncyl" step="1" value="4">
+          </div>
+          <div class="row">
+            <label>Computed displacement <span class="hint">litres</span></label>
+            <input type="number" id="dispComputed" readonly>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">Operating Point</div>
+        <div class="section-meta">SETPOINT</div>
+      </div>
+      <div class="section-body">
+        <div class="row">
+          <label>Engine speed <span class="hint">rpm</span></label>
+          <input type="number" id="rpm" step="100" value="2500">
+        </div>
+        <div class="row">
+          <label>Lambda (λ) <span class="hint">1.0 = stoich</span></label>
+          <input type="number" id="lambda" step="0.01" value="1.00">
+        </div>
+        <div class="row">
+          <label>Fuel <span class="hint">stoich AFR · LHV used</span></label>
+          <select id="fuel">
+            <option value="cng">CNG</option>
+            <option value="lng">LNG</option>
+            <option value="lpg">LPG</option>
+            <option value="gasoline">Gasoline</option>
+            <option value="e10">E10</option>
+            <option value="e20">E20</option>
+            <option value="e85">E85</option>
+            <option value="e100">E100</option>
+            <option value="m85">M85</option>
+            <option value="m100">M100</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">Efficiencies</div>
+        <div class="section-meta">η · 0–1</div>
+      </div>
+      <div class="section-body">
+        <div class="row">
+          <label>Thermal η<sub>th</sub> <span class="hint">indicated thermal eff.</span></label>
+          <input type="number" id="ethTh" step="0.01" min="0" max="1" value="0.36">
+        </div>
+        <div class="row">
+          <label>Volumetric η<sub>v</sub> <span class="hint">at intake conditions</span></label>
+          <input type="number" id="ethV" step="0.01" min="0" max="1.5" value="0.92">
+        </div>
+        <div class="row">
+          <label>Mechanical η<sub>m</sub> <span class="hint">brake / indicated</span></label>
+          <input type="number" id="ethM" step="0.01" min="0" max="1" value="0.88">
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">Charging &amp; Thermal</div>
+        <div class="section-meta">INTAKE · EXH</div>
+      </div>
+      <div class="section-body">
+        <div class="row">
+          <label>Induction <span class="hint">NA · TURBO · SC</span></label>
+          <div class="seg" id="indMode">
+            <button data-v="na" class="on">NA</button>
+            <button data-v="turbo">TURBO</button>
+            <button data-v="sc">SC</button>
+          </div>
+        </div>
+        <div id="boostRow" class="row hidden">
+          <label>Boost ratio <span class="hint">P<sub>man</sub> / P<sub>atm</sub></span></label>
+          <input type="number" id="boost" step="0.05" value="1.50">
+        </div>
+        <div id="intakeTRow" class="row hidden">
+          <label>Intake air temp <span class="hint">°C · post-IC</span></label>
+          <input type="number" id="intakeT" step="1" value="45">
+        </div>
+        <div class="row">
+          <label>Heat to exhaust <span class="hint">% of fuel energy</span></label>
+          <input type="number" id="qExhPct" step="1" min="10" max="60" value="32">
+        </div>
+        <div id="turbRow1" class="row hidden">
+          <label>Turbine PR <span class="hint">P<sub>in</sub>/P<sub>out</sub></span></label>
+          <input type="number" id="turbPR" step="0.05" value="1.80">
+        </div>
+        <div id="turbRow2" class="row hidden">
+          <label>Turbine η <span class="hint">isentropic</span></label>
+          <input type="number" id="turbEth" step="0.01" min="0" max="1" value="0.70">
+        </div>
+        <div id="wgRow" class="row hidden">
+          <label>Wastegate <span class="hint">regulates boost target</span></label>
+          <div class="seg" id="wgMode">
+            <button data-v="off" class="on">OFF</button>
+            <button data-v="on">ON</button>
+          </div>
+        </div>
+        <div id="compRow" class="row hidden">
+          <label>Compressor η <span class="hint">isentropic</span></label>
+          <input type="number" id="compEth" step="0.01" min="0" max="1" value="0.72">
+        </div>
+        <div id="turboMechRow" class="row hidden">
+          <label>Turbo mech η <span class="hint">shaft losses</span></label>
+          <input type="number" id="turboMech" step="0.01" min="0" max="1" value="0.98">
+        </div>
+      </div>
+    </div>
+
+    <!-- OUTPUTS -->
+    <div class="section outputs">
+      <div class="section-head">
+        <div class="section-title">Flow &amp; Power</div>
+        <div class="section-meta">COMPUTED</div>
+      </div>
+      <div class="readouts">
+        <div class="readout primary">
+          <div class="label">Air flow</div>
+          <div class="value" id="o_airflow">—</div>
+          <div class="unit">kg/hr</div>
+        </div>
+        <div class="readout primary">
+          <div class="label">Fuel flow</div>
+          <div class="value" id="o_fuelflow">—</div>
+          <div class="unit">kg/hr</div>
+        </div>
+        <div class="readout">
+          <div class="label">Brake torque</div>
+          <div class="value" id="o_torque">—</div>
+          <div class="unit">N·m</div>
+        </div>
+        <div class="readout">
+          <div class="label">Brake power</div>
+          <div class="value" id="o_power">—</div>
+          <div class="unit">kW</div>
+        </div>
+        <div class="readout">
+          <div class="label">Brake power</div>
+          <div class="value" id="o_powerHP">—</div>
+          <div class="unit">hp</div>
+        </div>
+        <div class="readout">
+          <div class="label">BSFC</div>
+          <div class="value" id="o_bsfc">—</div>
+          <div class="unit">g/kWh</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section outputs">
+      <div class="section-head">
+        <div class="section-title">Mean Effective Pressures</div>
+        <div class="section-meta">bar</div>
+      </div>
+      <div class="readouts">
+        <div class="readout">
+          <div class="label">IMEP</div>
+          <div class="value" id="o_imep">—</div>
+          <div class="unit">bar</div>
+        </div>
+        <div class="readout">
+          <div class="label">BMEP</div>
+          <div class="value" id="o_bmep">—</div>
+          <div class="unit">bar</div>
+        </div>
+        <div class="readout">
+          <div class="label">FMEP</div>
+          <div class="value" id="o_fmep">—</div>
+          <div class="unit">bar</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section outputs">
+      <div class="section-head">
+        <div class="section-title">Exhaust Thermals</div>
+        <div class="section-meta" id="exhScopeLabel">MANIFOLD</div>
+      </div>
+      <div class="readouts">
+        <div class="readout">
+          <div class="label" id="o_exh1Label">Manifold T</div>
+          <div class="value" id="o_exhT1">—</div>
+          <div class="unit">°C</div>
+        </div>
+        <div class="readout" id="o_exhT2Box">
+          <div class="label">Post-turbine T</div>
+          <div class="value" id="o_exhT2">—</div>
+          <div class="unit">°C</div>
+        </div>
+        <div class="readout">
+          <div class="label">Exhaust mass flow</div>
+          <div class="value" id="o_exhMdot">—</div>
+          <div class="unit">kg/hr</div>
+        </div>
+      </div>
+      <div class="note">
+        Energy balance: T<sub>exh</sub> = T<sub>amb</sub> + Q<sub>exh</sub> / (ṁ<sub>exh</sub>·c<sub>p</sub>) · c<sub>p,exh</sub> ≈ 1150 J/kg·K · γ<sub>exh</sub> ≈ 1.33.
+      </div>
+    </div>
+
+    <div id="turboPwrSection" class="section outputs hidden">
+      <div class="section-head">
+        <div class="section-title">Turbo Energy Balance</div>
+        <div class="section-meta" id="wgScopeLabel">FREE-RUNNING</div>
+      </div>
+      <div class="readouts">
+        <div class="readout">
+          <div class="label">Compressor power</div>
+          <div class="value" id="o_compP">—</div>
+          <div class="unit">kW</div>
+        </div>
+        <div class="readout">
+          <div class="label" id="o_turbPLabel">Turbine power</div>
+          <div class="value" id="o_turbP">—</div>
+          <div class="unit">kW</div>
+        </div>
+        <div class="readout" id="o_wgBox">
+          <div class="label">Wastegate open</div>
+          <div class="value" id="o_wgFrac">—</div>
+          <div class="unit">% mass</div>
+        </div>
+      </div>
+      <div class="note" id="wgNote">
+        Wastegate ON: ṁ<sub>turbine</sub> chosen so W<sub>turbine</sub> = W<sub>compressor</sub> / η<sub>mech</sub>. WG fraction = bypass mass / total exhaust. High % = turbo oversized for this point. WG bypass stays at pre-turbine T → post-turbine T is a mass-weighted mix (hotter than no-WG case).
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-body" style="display:flex; gap:10px; padding:14px;">
+        <button class="btn-link" id="pushTorque" style="flex:1">→ SEND TORQUE TO VEHICLE</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ============= PAGE 2: VEHICLE ============= -->
+  <section id="page-vehicle" class="page">
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">Powertrain</div>
+        <div class="section-meta">DRIVELINE</div>
+      </div>
+      <div class="section-body">
+        <div class="row">
+          <label>Engine torque <span class="hint">N·m</span></label>
+          <input type="number" id="v_engT" step="1" value="120">
+        </div>
+        <div class="row">
+          <label>Engine speed <span class="hint">rpm · for v calc</span></label>
+          <input type="number" id="v_rpm" step="100" value="2500">
+        </div>
+        <div class="row">
+          <label>Selected gear <span class="hint">drives wheel torque</span></label>
+          <select id="v_gearSel">
+            <option value="0">Gear 1</option>
+            <option value="1">Gear 2</option>
+            <option value="2">Gear 3</option>
+            <option value="3">Gear 4</option>
+            <option value="4">Gear 5</option>
+            <option value="5">Gear 6</option>
+          </select>
+        </div>
+        <div class="row"><label>Gear 1 ratio</label><input type="number" id="v_g0" step="0.01" value="3.85"></div>
+        <div class="row"><label>Gear 2 ratio</label><input type="number" id="v_g1" step="0.01" value="2.10"></div>
+        <div class="row"><label>Gear 3 ratio</label><input type="number" id="v_g2" step="0.01" value="1.36"></div>
+        <div class="row"><label>Gear 4 ratio</label><input type="number" id="v_g3" step="0.01" value="1.00"></div>
+        <div class="row"><label>Gear 5 ratio</label><input type="number" id="v_g4" step="0.01" value="0.82"></div>
+        <div class="row"><label>Gear 6 ratio</label><input type="number" id="v_g5" step="0.01" value="0.68"></div>
+        <div class="row">
+          <label>Final drive ratio <span class="hint">diff ratio</span></label>
+          <input type="number" id="v_fd" step="0.01" value="4.10">
+        </div>
+        <div class="row">
+          <label>Drivetrain η <span class="hint">trans + diff losses</span></label>
+          <input type="number" id="v_etaDt" step="0.01" min="0" max="1" value="0.90">
+        </div>
+        <div class="row">
+          <label>Wheel diameter <span class="hint">mm · overall</span></label>
+          <input type="number" id="v_wheelD" step="1" value="620">
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">Vehicle &amp; Environment</div>
+        <div class="section-meta">RESISTANCES</div>
+      </div>
+      <div class="section-body">
+        <div class="row">
+          <label>Vehicle mass / GVW <span class="hint">kg</span></label>
+          <input type="number" id="v_mass" step="10" value="1500">
+        </div>
+        <div class="row">
+          <label>C<sub>d</sub> <span class="hint">drag coefficient</span></label>
+          <input type="number" id="v_cd" step="0.01" value="0.32">
+        </div>
+        <div class="row">
+          <label>Frontal area A <span class="hint">m²</span></label>
+          <input type="number" id="v_area" step="0.05" value="2.20">
+        </div>
+        <div class="row">
+          <label>Rolling C<sub>r</sub> <span class="hint">tyre + surface</span></label>
+          <input type="number" id="v_cr" step="0.001" value="0.013">
+        </div>
+        <div class="row">
+          <label>Air density ρ <span class="hint">kg/m³</span></label>
+          <input type="number" id="v_rho" step="0.01" value="1.20">
+        </div>
+        <div class="row">
+          <label>Gradient mode</label>
+          <div class="seg" id="gradeMode">
+            <button data-v="pct" class="on">%</button>
+            <button data-v="deg">DEG</button>
+          </div>
+        </div>
+        <div class="slider-row">
+          <div class="slider-head">
+            <label id="gradeLabel">Gradient · 0%</label>
+            <span class="val" id="gradeVal">0.0</span>
+          </div>
+          <input type="range" id="v_grade" min="-30" max="30" step="0.1" value="0">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head">
+            <label>Vehicle speed</label>
+            <span class="val" id="speedVal">60.0 km/h</span>
+          </div>
+          <input type="range" id="v_speed" min="0" max="200" step="1" value="60">
+          <div class="note" style="padding:6px 0 0; text-align:right;">
+            Speed at <span id="speedFromGear" style="color:var(--cyan)">— km/h</span> in selected gear at given RPM
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OUTPUTS -->
+    <div class="section outputs">
+      <div class="section-head">
+        <div class="section-title">Available at Wheels</div>
+        <div class="section-meta">SUPPLY</div>
+      </div>
+      <div class="readouts">
+        <div class="readout primary">
+          <div class="label">Wheel torque</div>
+          <div class="value" id="o_wT">—</div>
+          <div class="unit">N·m</div>
+        </div>
+        <div class="readout primary">
+          <div class="label">Tractive force</div>
+          <div class="value" id="o_wF">—</div>
+          <div class="unit">N</div>
+        </div>
+        <div class="readout">
+          <div class="label">Wheel power</div>
+          <div class="value" id="o_wP">—</div>
+          <div class="unit">kW</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section outputs">
+      <div class="section-head">
+        <div class="section-title">Required at Wheels</div>
+        <div class="section-meta">DEMAND</div>
+      </div>
+      <div class="bars">
+        <div class="bar">
+          <div class="blabel">Gradient</div>
+          <div class="btrack"><div class="bfill" id="bf_grade" style="width:0%"></div></div>
+          <div class="bval" id="bv_grade">— N</div>
+        </div>
+        <div class="bar">
+          <div class="blabel">Aero</div>
+          <div class="btrack"><div class="bfill" id="bf_aero" style="width:0%"></div></div>
+          <div class="bval" id="bv_aero">— N</div>
+        </div>
+        <div class="bar">
+          <div class="blabel">Rolling</div>
+          <div class="btrack"><div class="bfill" id="bf_roll" style="width:0%"></div></div>
+          <div class="bval" id="bv_roll">— N</div>
+        </div>
+      </div>
+      <div class="readouts">
+        <div class="readout">
+          <div class="label">Total demand</div>
+          <div class="value" id="o_fReq">—</div>
+          <div class="unit">N</div>
+        </div>
+        <div class="readout">
+          <div class="label">Required wheel torque</div>
+          <div class="value" id="o_tReq">—</div>
+          <div class="unit">N·m</div>
+        </div>
+        <div class="readout">
+          <div class="label">Power demand</div>
+          <div class="value" id="o_pReq">—</div>
+          <div class="unit">kW</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section outputs">
+      <div class="section-head">
+        <div class="section-title">Margin</div>
+        <div class="section-meta">SUPPLY − DEMAND</div>
+      </div>
+      <div class="readouts">
+        <div class="readout" id="o_surplusBox">
+          <div class="label">Surplus force</div>
+          <div class="value" id="o_surplus">—</div>
+          <div class="unit">N</div>
+        </div>
+        <div class="readout" id="o_accBox">
+          <div class="label">Possible acceleration</div>
+          <div class="value" id="o_acc">—</div>
+          <div class="unit">m/s²</div>
+        </div>
+        <div class="readout">
+          <div class="label">Max gradient (at v)</div>
+          <div class="value" id="o_maxGrade">—</div>
+          <div class="unit">% grade</div>
+        </div>
+      </div>
+      <div class="note">
+        Surplus &gt; 0 ⇒ vehicle accelerates · &lt; 0 ⇒ decelerates. Max gradient assumes the supply is fully used against grade + rolling + aero at current speed.
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button data-page="engine" class="active">
+    <span class="icon">⚙</span>
+    <span class="label">ENGINE</span>
+  </button>
+  <button data-page="vehicle">
+    <span class="icon">⊙</span>
+    <span class="label">VEHICLE</span>
+  </button>
+</nav>
+<script>
+/* ============================================================
+   ENGINE LAB · calculation engine
+   Author notes — all SI internally; conversions on display.
+   ============================================================ */
+
+// Fuel database: stoichiometric AFR (mass), Lower Heating Value (MJ/kg)
+const FUELS = {
+  gasoline: { afr: 14.70, lhv: 43.5, name: 'Gasoline' },
+  e10:      { afr: 14.08, lhv: 41.8, name: 'E10' },
+  e20:      { afr: 13.46, lhv: 40.1, name: 'E20' },
+  e85:      { afr:  9.76, lhv: 29.2, name: 'E85' },
+  e100:     { afr:  9.00, lhv: 26.8, name: 'Ethanol' },
+  m85:      { afr:  7.30, lhv: 22.7, name: 'M85' },
+  m100:     { afr:  6.45, lhv: 19.9, name: 'Methanol' },
+  cng:      { afr: 17.20, lhv: 50.0, name: 'CNG' },
+  lng:      { afr: 17.20, lhv: 50.0, name: 'LNG' },
+  lpg:      { afr: 15.50, lhv: 46.1, name: 'LPG' }
+};
+
+// Constants
+const T_AMB = 298.15;            // K (25°C)
+const P_ATM = 101325;            // Pa
+const R_AIR = 287.05;            // J/kg·K
+const RHO_AMB = P_ATM / (R_AIR * T_AMB); // ≈ 1.184 kg/m³
+const CP_EXH = 1150;             // J/kg·K (typical exhaust products)
+const CP_AIR = 1005;             // J/kg·K
+const GAMMA_EXH = 1.33;          // exhaust gas
+const GAMMA_AIR = 1.40;          // intake air
+const K_EXH = (GAMMA_EXH - 1) / GAMMA_EXH;  // ≈ 0.248
+const K_AIR = (GAMMA_AIR - 1) / GAMMA_AIR;  // ≈ 0.286
+const G = 9.81;
+
+// ---------- DOM helpers ----------
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value) || 0;
+const fmt = (v, d = 1) => isFinite(v) ? v.toFixed(d) : '—';
+
+// ---------- State / persistence ----------
+const STORAGE_KEY = 'engine-lab-state-v1';
+const PROFILES_KEY = 'engine-lab-profiles-v1';
+
+const ALL_INPUT_IDS = ['disp','bore','stroke','ncyl','rpm','lambda','fuel','ethTh','ethV','ethM',
+  'boost','intakeT','qExhPct','turbPR','turbEth','compEth','turboMech',
+  'v_engT','v_rpm','v_gearSel','v_g0','v_g1','v_g2','v_g3','v_g4','v_g5','v_fd','v_etaDt',
+  'v_wheelD','v_mass','v_cd','v_area','v_cr','v_rho','v_grade','v_speed'];
+const ALL_MODE_KEYS = ['geomMode','indMode','wgMode','gradeMode'];
+
+function snapshotInputs() {
+  const data = {};
+  ALL_MODE_KEYS.forEach(k => data[k] = state[k]);
+  ALL_INPUT_IDS.forEach(i => { const el = $(i); if (el) data[i] = el.value; });
+  return data;
+}
+function applyInputs(data) {
+  ALL_INPUT_IDS.forEach(k => {
+    const el = $(k); if (el && data[k] !== undefined) el.value = data[k];
+  });
+  ALL_MODE_KEYS.forEach(k => { if (data[k]) setSeg(k, data[k], true); });
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshotInputs())); } catch(e){}
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    applyInputs(JSON.parse(raw));
+  } catch(e){}
+}
+
+// Profiles
+function getProfiles() {
+  try { return JSON.parse(localStorage.getItem(PROFILES_KEY) || '{}'); } catch(e){ return {}; }
+}
+function setProfiles(p) {
+  try { localStorage.setItem(PROFILES_KEY, JSON.stringify(p)); } catch(e){}
+}
+let activeProfile = '';
+
+function refreshProfileDropdown() {
+  const sel = $('profileSel');
+  const profiles = getProfiles();
+  const keys = Object.keys(profiles).sort();
+  sel.innerHTML = '<option value="">— Current (unsaved) —</option>' +
+    keys.map(k => `<option value="${k.replace(/"/g,'&quot;')}">${k}</option>`).join('');
+  sel.value = activeProfile;
+  $('profileMeta').textContent = activeProfile ? activeProfile.toUpperCase() : 'UNSAVED';
+}
+function profileSaveAs() {
+  const name = (prompt('Profile name (e.g. "1.4L CNG BS6P2"):') || '').trim();
+  if (!name) return;
+  const profiles = getProfiles();
+  if (profiles[name] && !confirm(`Profile "${name}" exists. Overwrite?`)) return;
+  profiles[name] = snapshotInputs();
+  setProfiles(profiles);
+  activeProfile = name;
+  refreshProfileDropdown();
+}
+function profileUpdate() {
+  if (!activeProfile) { alert('No active profile selected. Use SAVE AS NEW first.'); return; }
+  const profiles = getProfiles();
+  profiles[activeProfile] = snapshotInputs();
+  setProfiles(profiles);
+  $('profileMeta').textContent = activeProfile.toUpperCase() + ' · UPDATED';
+  setTimeout(() => $('profileMeta').textContent = activeProfile.toUpperCase(), 1200);
+}
+function profileDelete() {
+  if (!activeProfile) return;
+  if (!confirm(`Delete profile "${activeProfile}"?`)) return;
+  const profiles = getProfiles();
+  delete profiles[activeProfile];
+  setProfiles(profiles);
+  activeProfile = '';
+  refreshProfileDropdown();
+}
+function profileLoad(name) {
+  activeProfile = name;
+  if (!name) { $('profileMeta').textContent = 'UNSAVED'; return; }
+  const profiles = getProfiles();
+  if (!profiles[name]) return;
+  applyInputs(profiles[name]);
+  $('profileMeta').textContent = name.toUpperCase();
+  recomputeAll();
+  saveState();
+}
+
+// ---------- Mode state ----------
+const state = {
+  geomMode: 'disp',     // 'disp' | 'bs'
+  indMode: 'na',        // 'na' | 'turbo' | 'sc'
+  wgMode: 'off',        // 'off' | 'on' (only relevant when indMode=turbo)
+  gradeMode: 'pct'      // 'pct' | 'deg'
+};
+
+function setSeg(groupId, value, silent) {
+  const group = $(groupId);
+  if (!group) return;
+  group.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === value));
+
+  if (groupId === 'geomMode') {
+    state.geomMode = value;
+    $('dispGroup').classList.toggle('hidden', value !== 'disp');
+    $('bsGroup').classList.toggle('hidden', value !== 'bs');
+  }
+  if (groupId === 'indMode') {
+    state.indMode = value;
+    const isBoost = value !== 'na';
+    const isTurbo = value === 'turbo';
+    $('boostRow').classList.toggle('hidden', !isBoost);
+    $('intakeTRow').classList.toggle('hidden', !isBoost);
+    $('turbRow1').classList.toggle('hidden', !isTurbo);
+    $('turbRow2').classList.toggle('hidden', !isTurbo);
+    $('wgRow').classList.toggle('hidden', !isTurbo);
+    $('compRow').classList.toggle('hidden', !isTurbo);
+    $('turboMechRow').classList.toggle('hidden', !isTurbo);
+    $('turboPwrSection').classList.toggle('hidden', !isTurbo);
+    $('o_exhT2Box').classList.toggle('hidden', !isTurbo);
+    $('exhScopeLabel').textContent = isTurbo ? 'PRE · POST TURBINE' : (value === 'sc' ? 'MANIFOLD · SC' : 'MANIFOLD');
+    $('o_exh1Label').textContent = isTurbo ? 'Pre-turbine T' : 'Manifold T';
+  }
+  if (groupId === 'wgMode') {
+    state.wgMode = value;
+    const wgOn = value === 'on';
+    $('wgScopeLabel').textContent = wgOn ? 'WG REGULATED' : 'FREE-RUNNING';
+    $('o_wgBox').classList.toggle('hidden', !wgOn);
+    $('o_turbPLabel').textContent = wgOn ? 'Turbine power (matched)' : 'Turbine power (full flow)';
+  }
+  if (groupId === 'gradeMode') {
+    const oldMode = state.gradeMode;
+    state.gradeMode = value;
+    const slider = $('v_grade');
+    // Convert current slider value to maintain physical gradient when switching modes
+    if (!silent && oldMode !== value) {
+      const oldVal = parseFloat(slider.value);
+      let newVal = oldVal;
+      if (oldMode === 'pct' && value === 'deg') {
+        newVal = Math.atan(oldVal / 100) * 180 / Math.PI;
+      } else if (oldMode === 'deg' && value === 'pct') {
+        newVal = Math.tan(oldVal * Math.PI / 180) * 100;
+      }
+      // Update bounds first, then clamp the converted value
+      if (value === 'pct') { slider.min = -30; slider.max = 30; slider.step = 0.1; }
+      else { slider.min = -20; slider.max = 20; slider.step = 0.1; }
+      const lo = parseFloat(slider.min), hi = parseFloat(slider.max);
+      slider.value = Math.max(lo, Math.min(hi, newVal)).toFixed(1);
+    } else {
+      if (value === 'pct') { slider.min = -30; slider.max = 30; slider.step = 0.1; }
+      else { slider.min = -20; slider.max = 20; slider.step = 0.1; }
+    }
+  }
+  if (!silent) { recomputeAll(); saveState(); }
+}
+
+// ---------- Engine geometry ----------
+function getDisplacement_L() {
+  if (state.geomMode === 'disp') return num('disp');
+  const b = num('bore') / 1000, s = num('stroke') / 1000, n = num('ncyl');
+  const Vd_m3 = (Math.PI / 4) * b * b * s * n;
+  const Vd_L = Vd_m3 * 1000;
+  $('dispComputed').value = Vd_L.toFixed(3);
+  return Vd_L;
+}
+
+// ---------- Engine calculation ----------
+function calcEngine() {
+  const Vd_L = getDisplacement_L();
+  const Vd = Vd_L / 1000;                       // m³
+  const N = num('rpm');                         // rpm
+  const lambda = num('lambda');
+  const fuel = FUELS[$('fuel').value];
+  const ethTh = num('ethTh');
+  const ethV  = num('ethV');
+  const ethM  = num('ethM');
+  const qExhFrac = num('qExhPct') / 100;
+
+  // Intake density (boost = compressor PR for forced induction)
+  let boostRatio = 1, T_intake = T_AMB;
+  if (state.indMode !== 'na') {
+    boostRatio = num('boost');
+    T_intake = num('intakeT') + 273.15;
+  }
+  const rho_intake = (P_ATM * boostRatio) / (R_AIR * T_intake);
+
+  // Air mass flow [kg/s] — 4-stroke: cycles/sec = N/120
+  const cyclesPerSec = N / 120;
+  const m_air = rho_intake * Vd * ethV * cyclesPerSec;
+  const m_air_hr = m_air * 3600;
+
+  // Fuel mass flow
+  const afrAct = lambda * fuel.afr;
+  const m_fuel = m_air / afrAct;
+  const m_fuel_hr = m_fuel * 3600;
+
+  // Energy & brake performance
+  const Q_in = m_fuel * fuel.lhv * 1e6;         // W
+  const P_ind = Q_in * ethTh;
+  const P_brake = P_ind * ethM;
+  const T_brake = (P_brake > 0 && N > 0) ? P_brake / (2 * Math.PI * N / 60) : 0;
+  const bsfc = (P_brake > 0) ? (m_fuel_hr * 1000 / (P_brake / 1000)) : 0;
+
+  // MEPs
+  const W_ind = (N > 0) ? P_ind * 120 / N : 0;
+  const IMEP = (Vd > 0) ? W_ind / Vd : 0;
+  const BMEP = IMEP * ethM;
+  const FMEP = IMEP - BMEP;
+
+  // Exhaust thermals (pre-turbine / manifold)
+  const m_exh = m_air + m_fuel;
+  const m_exh_hr = m_exh * 3600;
+  const Q_exh = Q_in * qExhFrac;
+  const T_exh1 = T_AMB + Q_exh / (m_exh * CP_EXH);   // K
+
+  // Turbo energy balance — only meaningful when indMode === 'turbo'
+  let T_exh2 = NaN;
+  let W_comp = 0, W_turb = 0, wgFrac = 0, wgMassFlow = 0;
+  let turbMassFlow = m_exh;
+
+  if (state.indMode === 'turbo') {
+    const PR_t = num('turbPR');
+    const eta_t = num('turbEth');
+    const eta_c = num('compEth');
+    const eta_mech_turbo = num('turboMech');
+    const PR_c = boostRatio;
+
+    // Compressor work [W]: actual incl. inefficiency
+    W_comp = m_air * CP_AIR * T_AMB * (Math.pow(PR_c, K_AIR) - 1) / Math.max(eta_c, 0.05);
+
+    // Specific turbine work [J/kg of exhaust]
+    const w_turb_specific = CP_EXH * T_exh1 * (1 - Math.pow(1 / Math.max(PR_t, 1.0001), K_EXH)) * eta_t;
+    const T_turbine_out = T_exh1 * (1 - eta_t * (1 - Math.pow(1 / Math.max(PR_t, 1.0001), K_EXH)));
+
+    if (state.wgMode === 'on') {
+      // Wastegate-regulated: solve for turbine mass flow that balances compressor demand
+      const W_turb_required = W_comp / Math.max(eta_mech_turbo, 0.05);
+      let m_t = (w_turb_specific > 0) ? W_turb_required / w_turb_specific : m_exh;
+      // Clamp to physical bounds
+      if (m_t > m_exh) m_t = m_exh;       // turbo undersized (no WG bypass possible)
+      if (m_t < 0) m_t = 0;
+      turbMassFlow = m_t;
+      wgMassFlow = m_exh - m_t;
+      wgFrac = (m_exh > 0) ? wgMassFlow / m_exh : 0;
+      W_turb = m_t * w_turb_specific;
+      // Mixed post-turbine T (WG bypass at T_exh1, turbine flow at T_turbine_out)
+      T_exh2 = (m_t * T_turbine_out + wgMassFlow * T_exh1) / m_exh;
+    } else {
+      // Free-running: full exhaust through turbine
+      W_turb = m_exh * w_turb_specific;
+      T_exh2 = T_turbine_out;
+      wgFrac = 0;
+    }
+  }
+
+  return {
+    m_air_hr, m_fuel_hr, m_exh_hr,
+    P_brake, T_brake, bsfc,
+    IMEP, BMEP, FMEP,
+    T_exh1_C: T_exh1 - 273.15,
+    T_exh2_C: T_exh2 - 273.15,
+    W_comp, W_turb, wgFrac, turbMassFlow,
+    boostRatio, Vd_L
+  };
+}
+
+// ---------- Render engine ----------
+function renderEngine(r) {
+  $('o_airflow').textContent = fmt(r.m_air_hr, 1);
+  $('o_fuelflow').textContent = fmt(r.m_fuel_hr, 2);
+  $('o_torque').textContent = fmt(r.T_brake, 1);
+  $('o_power').textContent = fmt(r.P_brake / 1000, 1);
+  $('o_powerHP').textContent = fmt(r.P_brake / 745.7, 1);
+  $('o_bsfc').textContent = r.bsfc > 0 ? fmt(r.bsfc, 0) : '—';
+
+  $('o_imep').textContent = fmt(r.IMEP / 1e5, 2);
+  $('o_bmep').textContent = fmt(r.BMEP / 1e5, 2);
+  $('o_fmep').textContent = fmt(r.FMEP / 1e5, 2);
+
+  $('o_exhT1').textContent = fmt(r.T_exh1_C, 0);
+  if (state.indMode === 'turbo') $('o_exhT2').textContent = fmt(r.T_exh2_C, 0);
+  $('o_exhMdot').textContent = fmt(r.m_exh_hr, 1);
+
+  // Turbo energy balance (turbo only)
+  if (state.indMode === 'turbo') {
+    $('o_compP').textContent = fmt(r.W_comp / 1000, 2);
+    $('o_turbP').textContent = fmt(r.W_turb / 1000, 2);
+    if (state.wgMode === 'on') {
+      $('o_wgFrac').textContent = fmt(r.wgFrac * 100, 1);
+      // Visual hint when turbo undersized (WG fraction = 0 because turb can't even meet demand)
+      const wgBox = $('o_wgBox');
+      if (r.W_turb < r.W_comp * 0.99) {
+        wgBox.classList.add('warn'); wgBox.classList.remove('ok');
+      } else if (r.wgFrac > 0.5) {
+        wgBox.classList.add('warn'); wgBox.classList.remove('ok');
+      } else {
+        wgBox.classList.add('ok'); wgBox.classList.remove('warn');
+      }
+    }
+  }
+}
+
+// ---------- Vehicle calculation ----------
+function calcVehicle() {
+  const T_e = num('v_engT');
+  const N   = num('v_rpm');
+  const gIdx = parseInt($('v_gearSel').value, 10);
+  const gears = [num('v_g0'), num('v_g1'), num('v_g2'), num('v_g3'), num('v_g4'), num('v_g5')];
+  const gear = gears[gIdx] || 1;
+  const fd  = num('v_fd');
+  const eta = num('v_etaDt');
+  const D_m = num('v_wheelD') / 1000;
+  const r_w = D_m / 2;
+  const m   = num('v_mass');
+  const Cd  = num('v_cd');
+  const A   = num('v_area');
+  const Cr  = num('v_cr');
+  const rho = num('v_rho');
+
+  // Speed handling
+  const v_kmh_slider = num('v_speed');
+  const v = v_kmh_slider / 3.6;                                  // m/s
+
+  // Speed from RPM/gear (informational)
+  const wheelOmega = (2 * Math.PI * N / 60) / (gear * fd);       // rad/s at wheel
+  const v_fromGear = wheelOmega * r_w * 3.6;                     // km/h
+
+  // Gradient
+  const gradeRaw = num('v_grade');
+  let theta;
+  if (state.gradeMode === 'pct') theta = Math.atan(gradeRaw / 100);
+  else theta = gradeRaw * Math.PI / 180;
+  const grade_pct = Math.tan(theta) * 100;
+
+  // Available
+  const T_w = T_e * gear * fd * eta;                              // N·m
+  const F_w = (r_w > 0) ? T_w / r_w : 0;                          // N
+  const P_w = F_w * v;                                            // W
+
+  // Required forces
+  const F_grade = m * G * Math.sin(theta);
+  const F_aero  = 0.5 * rho * Cd * A * v * v;
+  const F_roll  = Cr * m * G * Math.cos(theta);
+  const F_req   = F_grade + F_aero + F_roll;
+  const T_req   = F_req * r_w;
+  const P_req   = F_req * v;
+
+  // Margin
+  const F_surplus = F_w - F_req;
+  const a_surplus = F_surplus / m;
+
+  // Max gradient at current speed (supply == demand)
+  // F_w = m·g·sin(α) + 0.5ρCdAv² + Cr·m·g·cos(α)
+  // F_w - F_aero = m·g·(sinα + Cr·cosα). Solve numerically.
+  const F_avail_for_climb = F_w - F_aero;
+  let maxGradePct = NaN;
+  if (F_avail_for_climb > 0 && m > 0) {
+    // sinα + Cr·cosα = F_avail / (m·g)  -> R·sin(α + φ) where R=sqrt(1+Cr²), tanφ=Cr
+    const rhs = F_avail_for_climb / (m * G);
+    const R = Math.sqrt(1 + Cr * Cr);
+    if (Math.abs(rhs / R) <= 1) {
+      const phi = Math.atan(Cr);
+      const alpha = Math.asin(rhs / R) - phi;
+      maxGradePct = Math.tan(alpha) * 100;
+    }
+  }
+
+  return {
+    T_w, F_w, P_w,
+    F_grade, F_aero, F_roll, F_req, T_req, P_req,
+    F_surplus, a_surplus, maxGradePct, grade_pct,
+    v_kmh_slider, v_fromGear
+  };
+}
+
+// ---------- Render vehicle ----------
+function renderVehicle(r) {
+  $('o_wT').textContent = fmt(r.T_w, 0);
+  $('o_wF').textContent = fmt(r.F_w, 0);
+  $('o_wP').textContent = fmt(r.P_w / 1000, 1);
+
+  $('o_fReq').textContent = fmt(r.F_req, 0);
+  $('o_tReq').textContent = fmt(r.T_req, 0);
+  $('o_pReq').textContent = fmt(r.P_req / 1000, 1);
+
+  // Bars — scale by max abs of components
+  const maxC = Math.max(Math.abs(r.F_grade), Math.abs(r.F_aero), Math.abs(r.F_roll), 1);
+  const pct = v => Math.min(100, Math.max(0, Math.abs(v) / maxC * 100));
+  $('bf_grade').style.width = pct(r.F_grade) + '%';
+  $('bf_aero').style.width  = pct(r.F_aero)  + '%';
+  $('bf_roll').style.width  = pct(r.F_roll)  + '%';
+  $('bv_grade').textContent = fmt(r.F_grade, 0) + ' N';
+  $('bv_aero').textContent  = fmt(r.F_aero, 0)  + ' N';
+  $('bv_roll').textContent  = fmt(r.F_roll, 0)  + ' N';
+
+  $('o_surplus').textContent = (r.F_surplus >= 0 ? '+' : '') + fmt(r.F_surplus, 0);
+  $('o_acc').textContent = (r.a_surplus >= 0 ? '+' : '') + fmt(r.a_surplus, 2);
+  const surplusBox = $('o_surplusBox'), accBox = $('o_accBox');
+  surplusBox.classList.toggle('ok',   r.F_surplus > 0);
+  surplusBox.classList.toggle('warn', r.F_surplus < 0);
+  accBox.classList.toggle('ok',   r.a_surplus > 0);
+  accBox.classList.toggle('warn', r.a_surplus < 0);
+
+  $('o_maxGrade').textContent = isFinite(r.maxGradePct) ? fmt(r.maxGradePct, 1) : '—';
+
+  // Slider labels
+  $('speedVal').textContent = fmt(r.v_kmh_slider, 1) + ' km/h';
+  $('speedFromGear').textContent = fmt(r.v_fromGear, 1) + ' km/h';
+
+  const gradeRaw = num('v_grade');
+  if (state.gradeMode === 'pct') {
+    $('gradeLabel').textContent = 'Gradient · ' + fmt(gradeRaw, 1) + '%';
+    $('gradeVal').textContent = fmt(gradeRaw, 1) + '%';
+  } else {
+    $('gradeLabel').textContent = 'Gradient · ' + fmt(gradeRaw, 1) + '°';
+    $('gradeVal').textContent = fmt(gradeRaw, 1) + '°';
+  }
+}
+
+// ---------- Recompute everything ----------
+function recomputeAll() {
+  try {
+    const eng = calcEngine();
+    renderEngine(eng);
+  } catch(e) { console.error('Engine calc error', e); }
+  try {
+    const veh = calcVehicle();
+    renderVehicle(veh);
+  } catch(e) { console.error('Vehicle calc error', e); }
+}
+
+// ---------- Wire up events ----------
+function wire() {
+  // Segmented controls
+  document.querySelectorAll('.seg').forEach(seg => {
+    seg.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      setSeg(seg.id, btn.dataset.v);
+    });
+  });
+
+  // All inputs
+  document.querySelectorAll('input, select').forEach(el => {
+    const ev = (el.type === 'range') ? 'input' : 'input';
+    el.addEventListener(ev, () => { recomputeAll(); saveState(); });
+    if (el.tagName === 'SELECT') el.addEventListener('change', () => { recomputeAll(); saveState(); });
+  });
+
+  // Tabs
+  document.querySelectorAll('.tabbar button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tabbar button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      $('page-' + btn.dataset.page).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+  });
+
+  // Push torque from engine page → vehicle page
+  $('pushTorque').addEventListener('click', () => {
+    const eng = calcEngine();
+    $('v_engT').value = fmt(eng.T_brake, 1);
+    $('v_rpm').value = $('rpm').value;
+    recomputeAll(); saveState();
+    document.querySelector('.tabbar button[data-page="vehicle"]').click();
+  });
+
+  // Profile buttons
+  $('profileSaveAs').addEventListener('click', profileSaveAs);
+  $('profileUpdate').addEventListener('click', profileUpdate);
+  $('profileDelete').addEventListener('click', profileDelete);
+  $('profileSel').addEventListener('change', e => profileLoad(e.target.value));
+}
+
+// ---------- Init ----------
+document.addEventListener('DOMContentLoaded', () => {
+  // iOS: show decimal keypad for number inputs
+  document.querySelectorAll('input[type="number"]').forEach(el => {
+    el.setAttribute('inputmode', 'decimal');
+    el.setAttribute('autocomplete', 'off');
+  });
+  wire();
+  loadState();
+  refreshProfileDropdown();
+  // Apply mode UI on load
+  setSeg('geomMode', state.geomMode, true);
+  setSeg('indMode', state.indMode, true);
+  setSeg('wgMode', state.wgMode, true);
+  setSeg('gradeMode', state.gradeMode, true);
+  recomputeAll();
+});
+</script>
+</body>
+</html>
